@@ -70,6 +70,11 @@ The reader of session endings understands the logs of Claude Code, Codex and Ant
 - A judge who gives a false name is not caught.
 - It does not repair anything. With `run --tasks` it hands each heavy finding once to your task list (the command stands in the settings).
 
+## Works well with
+
+- [prompt-atlas](https://github.com/Amarel-Taylor-Scott/prompt-atlas): a map of what you asked your agents for. This tool checks what they said they did.
+- [session-org-brain](https://github.com/Amarel-Taylor-Scott/session-org-brain): reads the logs of 19 agent programs and exports. A model to follow when you add a reader here.
+
 ## Files
 
 `whole_review/engine.py` runs steps and decides. `page.py` writes the page (one HTML file, no outside files, fits a phone). `claims.py` draws, files and counts. `sessions.py` reads how sessions ended. `tests/` breaks steps on purpose: a hang, nonsense, a program that is gone, an empty answer, a page with status 200 and no content. Run them with `python3 -m unittest discover -s tests`.
