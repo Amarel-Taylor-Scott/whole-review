@@ -22,6 +22,8 @@ The example is a made-up bike shop, Harbor Lane Bikes. Six steps run against the
 This review is NOT complete.
 ```
 
+The disk step looks at your own disk: if it is nearly full, that step has a finding too and your count reads `1 done, 4 done with findings`. The messages call the command `whole-review`; from this folder that is `python3 whole_review.py`.
+
 Open `example/state/WHOLE_REVIEW.html`. The booking page answers 200 and is empty, which is a finding, not a pass. The backup is 4 days old. The newsletter step points to a program that does not exist, so it is not done and the exit code is 2. Change a number in `example/data/orders.csv`, run again, and the page shows what changed since the run before.
 
 ## A step is data
