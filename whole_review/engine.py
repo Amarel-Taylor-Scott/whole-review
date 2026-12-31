@@ -288,6 +288,18 @@ def last_run(state_dir: Path) -> tuple[Path, dict] | tuple[None, None]:
     return None, None
 
 
+def window_start(state: Path, start: dt.datetime, settings: dict) -> str:
+    """From when "since the last run" counts. Numbers are compared with the run just before. But counts over a stretch of time
+    (releases, sessions, tasks done) look back to the newest run that is at least window_min_hours old, so that a second run
+    on the same day does not shrink the stretch to minutes and make its findings vanish."""
+    edge = start - dt.timedelta(hours=settings.get("window_min_hours", 20))
+    for p in sorted((state / "runs").glob("*/run.json"), reverse=True):
+        try: t = json.loads(p.read_text(encoding="utf-8")).get("started", "")
+        except ValueError: continue
+        if t and t <= stamp(edge): return t
+    return stamp(start - dt.timedelta(days=settings.get("first_run_looks_back_days", 7)))
+
+
 def run_all(settings: dict, only: list[str] | None = None, log=print) -> tuple[Path, dict]:
     state = Path(settings["state_dir"]); steps = json.loads(Path(settings["steps"]).read_text(encoding="utf-8"))["steps"]
     bad = check_steps(steps)
@@ -295,7 +307,7 @@ def run_all(settings: dict, only: list[str] | None = None, log=print) -> tuple[P
     last_dir, last = last_run(state)
     start = now()
     run_dir = state / "runs" / start.strftime("%Y-%m-%dT%H%M%SZ"); run_dir.mkdir(parents=True, exist_ok=False); os.chmod(run_dir, 0o700)
-    since = (last or {}).get("started") or stamp(start - dt.timedelta(days=settings.get("first_run_looks_back_days", 7)))
+    since = window_start(state, start, settings)
     ctx = {"run_dir": str(run_dir), "last_dir": str(last_dir) if last_dir else "", "since": since}
     prev = {s["id"]: s for s in (last or {}).get("steps", [])}
     out = {"started": stamp(start), "since": since, "last_run": (last or {}).get("started"), "steps_file": settings["steps"], "steps": [], "left_out": []}

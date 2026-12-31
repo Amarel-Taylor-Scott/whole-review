@@ -162,6 +162,13 @@ class WholeRun(Base):
         text = (self.dir / "page/WHOLE_REVIEW.md").read_text()
         self.assertIn("films: 5 before, 2 now", text); self.assertIn("New finding: only 2 films", text); self.assertEqual(len(list((self.dir / "state/runs").glob("*/WHOLE_REVIEW.html"))), 2)
 
+    def test_two_runs_on_one_day_look_back_over_the_same_stretch(self):
+        st = [step([{"name": "a", "argv": py("import os; print('since=' + os.environ['WR_SINCE'])"), "timeout": 20}], {"since": {"from": "a", "key": "since", "type": "text"}}, ["since"], sid="01_s")]
+        p, s = self.settings(st); main(["--settings", str(p), "run"]); time.sleep(1.1); main(["--settings", str(p), "run"])
+        runs = sorted((self.dir / "state/runs").glob("*/run.json")); a, b = (json.loads(r.read_text()) for r in runs)
+        self.assertEqual(b["last_run"], a["started"]); self.assertLess(b["since"], a["started"])          # compared with the run before, counted over 7 days
+        self.assertEqual(a["steps"][0]["numbers"]["since"][:10], b["steps"][0]["numbers"]["since"][:10])
+
     def test_a_finding_becomes_a_task_once(self):
         st = [step([{"name": "a", "argv": py("print('n=1')"), "timeout": 20}], {"n": {"from": "a", "key": "n"}}, ["n"], [{"key": "low", "if": "n < 3", "weight": 3, "say": "low"}, {"key": "note", "if": "n < 3", "weight": 1, "say": "tiny"}], sid="01_n")]
         p, s = self.settings(st)

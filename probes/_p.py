@@ -15,6 +15,7 @@ def parse(ts):
     except ValueError:
         return None
 def since(): return parse(os.environ.get("WR_SINCE", "")) or now() - dt.timedelta(days=7)
+WHEN = since().strftime("%Y-%m-%d %H:%M UTC")
 def run_dir(): return os.environ.get("WR_RUN_DIR") or "."
 def last_dir(): return os.environ.get("WR_LAST_DIR") or ""
 def arg(n, default=None): return sys.argv[n] if len(sys.argv) > n else default

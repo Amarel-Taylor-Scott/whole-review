@@ -26,6 +26,12 @@ def model(run: dict, claims: dict) -> dict:
     return {"c": c, "finds": finds, "owner": owner, "changes": changes, "new": new, "gone": run.get("findings_gone", []), "last": last, "draws": claims["draws"], "complete": complete(run)}
 
 
+def when_line(run: dict) -> str:
+    t = lambda s: s[:16].replace("T", " ") + " UTC"
+    return ((f"The run before: {t(run['last_run'])}. " if run.get("last_run") else "This is the first run. ")
+            + (f"Counts \"since the last run\" (releases, sessions, tasks) look back to {t(run['since'])}." if run.get("since") else ""))
+
+
 def headline(m: dict) -> str:
     c = m["c"]
     s = f"{c['all']} steps: {c[DONE]} done, {c[FOUND]} done with findings, {c[NOT_DONE]} not done"
@@ -44,7 +50,7 @@ def claims_line(m: dict) -> str:
 
 def markdown(run: dict, claims: dict) -> str:
     m = model(run, claims); L = []
-    L += ["# Whole review", "", f"Run of {run['started'][:16].replace('T', ' ')} UTC. " + (f"The run before: {run['last_run'][:16].replace('T', ' ')} UTC." if run.get("last_run") else "This is the first run; it looks back 7 days."), ""]
+    L += ["# Whole review", "", f"Run of {run['started'][:16].replace('T', ' ')} UTC. " + when_line(run), ""]
     L += [f"**{headline(m)}**", ""]
     if not m["complete"]:
         L += ["**This review is not complete.** What was not done:", ""]
@@ -87,7 +93,7 @@ CSS = """
 :root{--bg:#fbfaf7;--ink:#1c1b19;--soft:#5d5a53;--line:#dedbd3;--card:#fff;--ok:#1f6f43;--find:#8a5a00;--bad:#a3261c;--chip:#f0ede6}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--ink:#ecebe6;--soft:#a5a299;--line:#34332f;--card:#1e1e1b;--ok:#6cc494;--find:#e0b35a;--bad:#f08a7e;--chip:#282723}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.2rem;margin:2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px;overflow-wrap:anywhere}.nums span,.f,.step{max-width:100%;min-width:0}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.2rem;margin:2em 0 .6em;padding-top:.6em;border-top:1px solid var(--line)}
 .when{color:var(--soft);margin:0 0 1em}.count{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .count div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.count b{display:block;font-size:2rem;line-height:1.1}
 .ok b{color:var(--ok)}.find b{color:var(--find)}.bad b{color:var(--bad)}
@@ -109,7 +115,7 @@ def page(run: dict, claims: dict) -> str:
     m = model(run, claims); c = m["c"]; e = lambda s: html.escape(clean(s))
     cls = {DONE: "ok", FOUND: "find", NOT_DONE: "bad"}
     H = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Whole review {e(run['started'][:10])}</title><style>{CSS}</style></head><body><main>"]
-    H.append(f"<h1>Whole review</h1><p class='when'>Run of {e(run['started'][:16].replace('T', ' '))} UTC. " + (f"The run before: {e(run['last_run'][:16].replace('T', ' '))} UTC." if run.get("last_run") else "This is the first run; it looks back 7 days.") + "</p>")
+    H.append(f"<h1>Whole review</h1><p class='when'>Run of {e(run['started'][:16].replace('T', ' '))} UTC. " + e(when_line(run)) + "</p>")
     H.append(f"<p><strong>{e(headline(m))}</strong></p><div class='count'><div class='ok'><b>{c[DONE]}</b>done</div><div class='find'><b>{c[FOUND]}</b>done, with findings</div><div class='bad'><b>{c[NOT_DONE]}</b>not done</div>"
              + (f"<div class='bad'><b>{c['left_out']}</b>left out on purpose</div>" if c["left_out"] else "") + "</div>")
     if not m["complete"]:
