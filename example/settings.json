@@ -1,0 +1,11 @@
+{
+  "about": "Settings of the example. {pkg} is the folder of this package.",
+  "steps": "{pkg}/example/steps.json",
+  "state_dir": "{pkg}/example/state",
+  "page_dir": "{pkg}/example/state",
+  "first_run_looks_back_days": 7,
+  "programs": [{"name": "claude_code", "reader": "claude_code", "logs": ["{pkg}/example/logs/*.jsonl"]}],
+  "reports": [],
+  "tracks": {"shop": ["shop", "order", "page", "price"], "backup": ["backup", "disk", "export"]},
+  "tasks": {"from_weight": 3, "add": ["python3", "-c", "import sys; open(sys.argv[1], 'a').write(sys.argv[2] + chr(10)); print('added')", "{pkg}/example/state/tasks.txt", "{title}"]}
+}
