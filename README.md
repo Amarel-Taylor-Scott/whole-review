@@ -4,6 +4,8 @@ A review you can run again. The same steps each time, one page that starts with 
 
 Teams that work with AI agents review their work often: are the sites up, did the backup run, what did it cost, what did the agents say they did. Each review written by hand skips different steps, and a step that quietly failed looks the same as one that passed. This tool makes the review a list of steps in a data file. A step is **done**, **done, with findings**, or **not done, because ...**. The page starts with that count, and it never calls itself complete while one step is not done.
 
+![The page of the made-up bike shop: six steps, one of them not done, and the findings by weight](docs/page.png)
+
 ## Try it in two minutes
 
 Python 3.10 or newer, nothing to install.
